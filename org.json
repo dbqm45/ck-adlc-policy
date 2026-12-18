@@ -1,0 +1,13 @@
+{
+  "name": "dbqm45 (symulacja organizacji)",
+  "description": "Polityka ck-adlc dla projektów organizacji. Zalecenia w defaults, granice w enforced (ADR-0006).",
+  "defaults": {
+    "language": "pl",
+    "models": {"tiers": {"claude": {"fast": "haiku", "std": "sonnet", "deep": "opus"}}}
+  },
+  "enforced": {
+    "models": {"allowed": ["claude-*", "gpt-*", "gemini-*"]},
+    "modules": {"sources": ["git:github.com/dbqm45/ck-adlc-modules/*"]},
+    "safety": {"guards": {"bash": "ask", "paths": "deny-outside-repo"}}
+  }
+}
