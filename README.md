@@ -33,11 +33,21 @@ działa bez sieci. Odłączenie albo zamiana na inną politykę wymaga `--detach
 
 ## Wersje
 
-- `v1`, `v1.1`, …: tagi wydań. Projekty wskazują tag; `ck update` pokaże różnice, gdy projekt przejdzie na nowy.
-- Zmiana, która zawęża granice (np. usuwa źródło modułów), to nowa wersja główna (`v2`): projekty przechodzą na nią
-  świadomie.
-- Każda zmiana przez PR z review zespołu platformy (`.github/CODEOWNERS`); CI sprawdza, że `ck` wczytuje politykę
-  bez błędów.
+Wydania są automatyczne. Po merge do `main` workflow `release` sprawdza, czy commity od ostatniego wydania
+zmieniły `org.json`, i jeśli tak:
+
+1. liczy wersję (`scripts/release.py next`): `feat` → `v1.1.0`, inny typ → `v1.0.1`, `!` po typie albo
+   `BREAKING CHANGE` → `v2.0.0`;
+2. tworzy tag `vX.Y.Z` i GitHub Release z listą zmian;
+3. przesuwa ruchomy tag głównej wersji (`v1`) na to wydanie, jak w GitHub Actions.
+
+Projekty wskazują `@v1`: `ck update` pobiera najnowsze `v1.x.y` i pokazuje różnice do review, a `ck info
+--verify-org` w CI zgłasza nowszą wersję jako ostrzeżenie. Zmiana, która zawęża granice (np. usuwa źródło
+modułów), musi mieć `!` w typie commita: powstaje `v2`, na które projekty przechodzą świadomie. Kto chce
+zamrozić wersję, wskazuje pełny tag (`@v1.2.0`).
+
+Każda zmiana przez PR z review zespołu platformy (`.github/CODEOWNERS`); CI sprawdza, że `ck` wczytuje politykę
+bez błędów (`scripts/check_policy.py`) i pokazuje, jaka wersja powstanie po merge.
 
 ## Wymuszenie w repo projektów
 

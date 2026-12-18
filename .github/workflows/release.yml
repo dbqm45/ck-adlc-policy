@@ -1,0 +1,51 @@
+name: release
+
+# Po merge do main: gdy commity od ostatniego wydania zmieniły org.json, powstaje tag vX.Y.Z (wersja ze
+# scripts/release.py), GitHub Release z listą zmian, a ruchomy tag vX przesuwa się na to wydanie.
+# Projekty z "extends": "...org.json@vX" dostają je przy ck update. Brak zmian polityki → nic się nie dzieje.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  CK_REF: main
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - name: Rdzeń ck-adlc
+        run: python -m pip install "git+https://github.com/dbqm45/ck-adlc@${{ env.CK_REF }}"
+      - name: Polityka w projekcie testowym
+        run: python scripts/check_policy.py
+      - name: Tag i wydanie
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          v=$(python scripts/release.py next)
+          if [ -z "$v" ]; then echo "Polityka bez zmian od ostatniego wydania." >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          major="${v%%.*}"
+          python scripts/release.py notes > "$RUNNER_TEMP/notes.md"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$v" -m "polityka $v"
+          git push origin "refs/tags/$v"
+          git tag -fa "$major" -m "polityka $major (najnowsze: $v)"
+          git push -f origin "refs/tags/$major"
+          gh release create "$v" --title "Polityka $v" --notes-file "$RUNNER_TEMP/notes.md" --verify-tag
+          echo "Wydano $v; $major wskazuje teraz $v" >> "$GITHUB_STEP_SUMMARY"

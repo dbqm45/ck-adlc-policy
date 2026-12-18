@@ -23,21 +23,8 @@ jobs:
       - name: Rdzeń ck-adlc
         run: python -m pip install "git+https://github.com/dbqm45/ck-adlc@${{ env.CK_REF }}"
       - name: Polityka w projekcie testowym
+        run: python scripts/check_policy.py
+      - name: Następna wersja (podgląd)
         run: |
-          work=$(mktemp -d)
-          git init -q "$work"
-          cp org.json "$work/org.json"
-          echo '{"extends": "./org.json"}' > "$work/adlc.config.json"
-          cd "$work"
-          ck config --json > config.json || true
-          python - <<'PY'
-          import json, sys
-          data = json.load(open("config.json", encoding="utf-8"))
-          issues = [i for i in data["issues"] if i["layer"].startswith("organizacja") or i["key"] == "extends"]
-          for i in issues:
-              print(f"✗ {i['key']} ({i['layer']}): {i['message']}")
-          if not data.get("org"):
-              print("✗ ck nie wczytał polityki"); sys.exit(1)
-          sys.exit(1 if issues else 0)
-          PY
-          ck config
+          git fetch -q --tags --unshallow 2>/dev/null || git fetch -q --tags
+          echo "Następne wydanie po merge: $(python scripts/release.py next || true)"
