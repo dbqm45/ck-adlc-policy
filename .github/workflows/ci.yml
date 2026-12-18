@@ -8,8 +8,8 @@ permissions:
   contents: read
 
 env:
-  # Wersja rdzenia, którą sprawdzamy politykę. Po wejściu zmian do main w ck-adlc: main albo tag wydania.
-  CK_REF: claude/fervent-galileo-kkx7tv
+  # Wersja rdzenia, którą sprawdzamy. Do przypięcia wydania: tag vX.Y.Z.
+  CK_REF: main
 
 jobs:
   check:
