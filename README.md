@@ -13,6 +13,7 @@ który projekty wskazują kluczem `extends` (ADR-0006, opis:
 | `defaults` | `models.tiers.claude` | haiku / sonnet / opus | zalecenie |
 | `enforced` | `models.allowed` | `claude-*`, `gpt-*`, `gemini-*` | projekt i osoba mogą tylko zawęzić |
 | `enforced` | `modules.sources` | `git:github.com/dbqm45/ck-adlc-modules/*` | moduły tylko ze wspólnego repo modułów |
+| `enforced` | `modules.catalog` | `github:dbqm45/ck-adlc-modules` | `ck module available` i `/ck:module` pokazują moduły ze wspólnego repo; projekt może dopisać własny katalog |
 | `enforced` | `safety.guards` | `bash: ask`, `paths: deny-outside-repo` | minimum; można tylko zaostrzyć |
 
 `modules.sources` w `enforced` wyłącza też moduły z lokalnej ścieżki (`path:…`), także `--me`. Nad modułem pracuje
